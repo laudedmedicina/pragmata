@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRAGMATA — Project Organizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #161719;
+    --surface2: #1e2022;
+    --surface3: #26282b;
+    --border: #2e3135;
+    --border2: #3a3d42;
+    --text: #e8eaec;
+    --text2: #9da3ab;
+    --text3: #5c6370;
+    --accent: #6c8cff;
+    --accent2: #8fa6ff;
+    --accent-bg: rgba(108,140,255,0.10);
+    --accent-border: rgba(108,140,255,0.25);
+    --green: #4ade80;
+    --green-bg: rgba(74,222,128,0.10);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251,191,36,0.10);
+    --red: #f87171;
+    --red-bg: rgba(248,113,113,0.10);
+    --teal: #2dd4bf;
+    --teal-bg: rgba(45,212,191,0.10);
+    --purple: #c084fc;
+    --purple-bg: rgba(192,132,252,0.10);
+    --font-serif: 'DM Serif Display', Georgia, serif;
+    --font-sans: 'Instrument Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Scrollbars ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+  /* ── Top bar ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-shrink: 0;
+  }
+  .topbar-brand {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    color: var(--text);
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .topbar-brand .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .stat-pill {
+    font-size: 12px;
+    color: var(--text2);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 4px 12px;
+    font-family: var(--font-mono);
+  }
+  .stat-pill span { color: var(--accent2); font-weight: 500; }
+
+  /* ── Layout ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    flex: 1;
+    overflow: hidden;
+    height: calc(100vh - 56px);
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-section {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+  .filter-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: var(--radius);
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 13px;
+    font-family: var(--font-sans);
+    transition: background 0.15s, color 0.15s;
+    text-align: left;
+  }
+  .filter-btn:hover { background: var(--surface2); color: var(--text); }
+  .filter-btn.active { background: var(--accent-bg); color: var(--accent2); }
+  .filter-btn .count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .filter-btn.active .count { color: var(--accent); }
+  .filter-btn i { width: 16px; text-align: center; flex-shrink: 0; font-size: 13px; }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .tag-list { display: flex; flex-direction: column; gap: 2px; }
+  .tag-filter-btn {
+    display: flex; align-items: center; gap: 7px;
+    width: 100%;
+    padding: 5px 10px;
+    border-radius: var(--radius);
+    border: none; background: transparent;
+    color: var(--text2); cursor: pointer;
+    font-size: 12px; font-family: var(--font-sans);
+    transition: background 0.15s, color 0.15s;
+    text-align: left;
+  }
+  .tag-filter-btn:hover { background: var(--surface2); color: var(--text); }
+  .tag-filter-btn.active { background: var(--surface2); color: var(--text); }
+  .tag-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .sidebar-scroll { overflow-y: auto; flex: 1; padding: 16px; }
+
+  /* ── Main content ── */
+  .main {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .main-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+    gap: 12px;
+  }
+  .search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 12px;
+    flex: 1;
+    max-width: 360px;
+  }
+  .search-wrap i { color: var(--text3); font-size: 13px; }
+  .search-wrap input {
+    background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 13px; font-family: var(--font-sans);
+    flex: 1;
+  }
+  .search-wrap input::placeholder { color: var(--text3); }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 16px;
+    background: var(--accent);
+    color: #fff;
+    border: none; border-radius: var(--radius);
+    font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-primary:active { transform: scale(0.97); }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 13px;
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    font-family: var(--font-sans); font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn-secondary:hover { background: var(--surface2); color: var(--text); }
+
+  .sort-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-family: var(--font-sans); font-size: 13px;
+    border-radius: var(--radius);
+    padding: 7px 10px;
+    cursor: pointer;
+    outline: none;
+  }
+  .sort-select option { background: var(--surface2); }
+
+  /* ── Project grid ── */
+  .projects-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+  }
+  .view-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .view-title {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    color: var(--text);
+    letter-spacing: -0.2px;
+  }
+  .view-count { font-family: var(--font-mono); font-size: 12px; color: var(--text3); }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  /* ── Project card ── */
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+    position: relative;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .project-card:hover {
+    border-color: var(--border2);
+    background: var(--surface2);
+    transform: translateY(-1px);
+  }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .card-title-wrap { flex: 1; min-width: 0; }
+  .card-title {
+    font-size: 14px; font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+    word-break: break-word;
+    margin-bottom: 2px;
+  }
+  .card-type {
+    font-size: 11px; color: var(--text3);
+    font-family: var(--font-mono);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .card-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; flex-shrink: 0; }
+  .project-card:hover .card-actions { opacity: 1; }
+  .icon-btn {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface3);
+    color: var(--text3);
+    cursor: pointer; font-size: 12px;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .icon-btn:hover { background: var(--surface); color: var(--text); border-color: var(--border2); }
+  .icon-btn.danger:hover { background: var(--red-bg); color: var(--red); border-color: rgba(248,113,113,0.3); }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 500; padding: 3px 8px;
+    border-radius: 99px; white-space: nowrap;
+  }
+  .status-badge .dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+
+  .status-idea .dot { background: var(--text3); }
+  .status-idea { background: var(--surface3); color: var(--text2); }
+
+  .status-active .dot { background: var(--green); }
+  .status-active { background: var(--green-bg); color: var(--green); }
+
+  .status-review .dot { background: var(--amber); }
+  .status-review { background: var(--amber-bg); color: var(--amber); }
+
+  .status-submitted .dot { background: var(--teal); }
+  .status-submitted { background: var(--teal-bg); color: var(--teal); }
+
+  .status-published .dot { background: var(--purple); }
+  .status-published { background: var(--purple-bg); color: var(--purple); }
+
+  .status-paused .dot { background: var(--red); }
+  .status-paused { background: var(--red-bg); color: var(--red); }
+
+  .tag-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--surface3);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+
+  .card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .card-footer-left { display: flex; align-items: center; gap: 10px; }
+  .progress-wrap { display: flex; align-items: center; gap: 6px; }
+  .progress-bar {
+    width: 60px; height: 4px;
+    background: var(--surface3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+
+  .empty-state {
+    text-align: center; padding: 64px 24px;
+    color: var(--text3);
+  }
+  .empty-state i { font-size: 40px; margin-bottom: 16px; display: block; }
+  .empty-state h3 { font-size: 16px; color: var(--text2); margin-bottom: 8px; font-weight: 500; }
+
+  /* ── Modal ── */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .modal-bg.hidden { display: none; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-xl);
+    width: 100%; max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .modal-header {
+    padding: 20px 24px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .modal-title {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    color: var(--text);
+    letter-spacing: -0.2px;
+  }
+  .modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .modal-footer {
+    padding: 0 24px 20px;
+    display: flex; justify-content: flex-end; gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--text2); }
+  .form-input, .form-select, .form-textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: var(--font-sans); font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent-border);
+    box-shadow: 0 0 0 3px rgba(108,140,255,0.08);
+  }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-select option { background: var(--surface2); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  .range-row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .range-val {
+    font-family: var(--font-mono); font-size: 12px; color: var(--accent2);
+    min-width: 28px; text-align: right;
+  }
+
+  .tags-input-wrap {
+    display: flex; gap: 6px; align-items: center;
+    flex-wrap: wrap;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px 10px;
+    min-height: 38px;
+  }
+  .tags-input-wrap:focus-within { border-color: var(--accent-border); }
+  .tag-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--surface3); border: 1px solid var(--border);
+    border-radius: 99px; padding: 2px 8px;
+    font-size: 12px; color: var(--text2);
+  }
+  .tag-chip button {
+    background: none; border: none; color: var(--text3);
+    cursor: pointer; font-size: 10px; padding: 0; line-height: 1;
+    transition: color 0.1s;
+  }
+  .tag-chip button:hover { color: var(--red); }
+  .tags-input {
+    background: transparent; border: none; outline: none;
+    color: var(--text); font-family: var(--font-sans); font-size: 13px;
+    flex: 1; min-width: 80px;
+  }
+  .tags-input::placeholder { color: var(--text3); }
+
+  /* ── Detail panel ── */
+  .detail-panel {
+    position: fixed;
+    top: 56px; right: 0; bottom: 0;
+    width: 420px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    z-index: 50;
+    display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+    overflow: hidden;
+  }
+  .detail-panel.open { transform: translateX(0); }
+  .detail-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .detail-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+  .detail-close {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .detail-section { display: flex; flex-direction: column; gap: 8px; }
+  .detail-section-title {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text3);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .detail-section-title::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: var(--border);
+  }
+
+  .notes-area {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: var(--font-sans); font-size: 13px;
+    line-height: 1.6;
+    resize: none;
+    outline: none;
+    min-height: 120px;
+    width: 100%;
+    transition: border-color 0.15s;
+  }
+  .notes-area:focus { border-color: var(--accent-border); }
+
+  /* checklist */
+  .checklist { display: flex; flex-direction: column; gap: 6px; }
+  .check-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--radius);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    gap: 8px;
+  }
+  .check-item input[type=checkbox] { accent-color: var(--accent); flex-shrink: 0; width: 14px; height: 14px; cursor: pointer; }
+  .check-item label {
+    flex: 1; font-size: 13px; color: var(--text);
+    cursor: pointer; word-break: break-word;
+  }
+  .check-item.done label { text-decoration: line-through; color: var(--text3); }
+  .check-item .del-check {
+    background: none; border: none; color: var(--text3);
+    cursor: pointer; font-size: 11px; flex-shrink: 0;
+    transition: color 0.1s;
+  }
+  .check-item .del-check:hover { color: var(--red); }
+
+  .add-check-row {
+    display: flex; gap: 6px;
+    margin-top: 4px;
+  }
+  .add-check-input {
+    flex: 1;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 7px 10px;
+    color: var(--text); font-family: var(--font-sans); font-size: 13px;
+    outline: none; transition: border-color 0.15s;
+  }
+  .add-check-input:focus { border-color: var(--accent-border); }
+  .add-check-input::placeholder { color: var(--text3); }
+
+  /* coauthor pills */
+  .coauthor-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .coauthor-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface3); border: 1px solid var(--border);
+    border-radius: 99px; padding: 4px 10px;
+    font-size: 12px; color: var(--text2);
+  }
+  .coauthor-pill i { font-size: 11px; color: var(--text3); }
+
+  /* deadline */
+  .deadline-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; padding: 4px 10px; border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text2);
+  }
+  .deadline-chip.overdue { background: var(--red-bg); color: var(--red); border-color: rgba(248,113,113,0.25); }
+  .deadline-chip.soon { background: var(--amber-bg); color: var(--amber); border-color: rgba(251,191,36,0.25); }
+
+  /* link list */
+  .link-list { display: flex; flex-direction: column; gap: 6px; }
+  .link-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 12px;
+  }
+  .link-item a { color: var(--accent2); text-decoration: none; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .link-item a:hover { text-decoration: underline; }
+  .link-item .del-link { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 11px; transition: color 0.1s; }
+  .link-item .del-link:hover { color: var(--red); }
+
+  .add-link-row { display: flex; gap: 6px; }
+  .add-link-input {
+    flex: 1;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 7px 10px;
+    color: var(--text); font-family: var(--font-sans); font-size: 13px;
+    outline: none; transition: border-color 0.15s;
+  }
+  .add-link-input:focus { border-color: var(--accent-border); }
+  .add-link-input::placeholder { color: var(--text3); }
+
+  /* toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--surface3); border: 1px solid var(--border2);
+    color: var(--text); font-size: 13px;
+    padding: 10px 18px; border-radius: 99px;
+    z-index: 300; opacity: 0;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .project-card { animation: fadeIn 0.2s ease both; }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .detail-panel { width: 100%; top: 56px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="dot"></div>
+    PRAGMATA
+  </div>
+  <div class="topbar-actions">
+    <div class="stat-pill">
+      <span id="stat-total">0</span> projects · <span id="stat-active">0</span> active
+    </div>
+  </div>
+</div>
+
+<!-- Layout -->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Status</div>
+      <button class="filter-btn active" onclick="setFilter('status','all')" id="filter-all">
+        <i class="fa-solid fa-layer-group"></i> All projects
+        <span class="count" id="cnt-all">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('status','idea')" id="filter-idea">
+        <i class="fa-regular fa-lightbulb"></i> Idea
+        <span class="count" id="cnt-idea">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('status','active')" id="filter-active">
+        <i class="fa-solid fa-circle" style="color:var(--green);font-size:8px;"></i> Active
+        <span class="count" id="cnt-active">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('status','review')" id="filter-review">
+        <i class="fa-solid fa-circle" style="color:var(--amber);font-size:8px;"></i> Under Review
+        <span class="count" id="cnt-review">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('status','submitted')" id="filter-submitted">
+        <i class="fa-solid fa-circle" style="color:var(--teal);font-size:8px;"></i> Submitted
+        <span class="count" id="cnt-submitted">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('status','published')" id="filter-published">
+        <i class="fa-solid fa-circle" style="color:var(--purple);font-size:8px;"></i> Published
+        <span class="count" id="cnt-published">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('status','paused')" id="filter-paused">
+        <i class="fa-solid fa-circle" style="color:var(--red);font-size:8px;"></i> Paused
+        <span class="count" id="cnt-paused">0</span>
+      </button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Research Type</div>
+      <button class="filter-btn" onclick="setFilter('type','all_types')" id="filter-types-all">
+        <i class="fa-solid fa-shapes"></i> All types
+        <span class="count"></span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('type','Systematic Review')" id="filter-sr">
+        <i class="fa-solid fa-magnifying-glass-chart"></i> Systematic Review
+      </button>
+      <button class="filter-btn" onclick="setFilter('type','Meta-Analysis')" id="filter-ma">
+        <i class="fa-solid fa-chart-area"></i> Meta-Analysis
+      </button>
+      <button class="filter-btn" onclick="setFilter('type','RCT')" id="filter-rct">
+        <i class="fa-solid fa-vial"></i> RCT
+      </button>
+      <button class="filter-btn" onclick="setFilter('type','Cohort Study')" id="filter-cs">
+        <i class="fa-solid fa-users"></i> Cohort Study
+      </button>
+      <button class="filter-btn" onclick="setFilter('type','Case Report')" id="filter-cr">
+        <i class="fa-solid fa-file-medical"></i> Case Report
+      </button>
+      <button class="filter-btn" onclick="setFilter('type','Review Article')" id="filter-ra">
+        <i class="fa-solid fa-book-open"></i> Review Article
+      </button>
+      <button class="filter-btn" onclick="setFilter('type','Other')" id="filter-oth">
+        <i class="fa-solid fa-ellipsis"></i> Other
+      </button>
+    </div>
+    <div class="sidebar-scroll">
+      <div class="sidebar-label">Tags</div>
+      <div class="tag-list" id="tag-list"></div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="main-header">
+      <div class="search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="search-input" placeholder="Search projects…" oninput="renderProjects()">
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <select class="sort-select" id="sort-select" onchange="renderProjects()">
+          <option value="updated">Last updated</option>
+          <option value="title">Title A–Z</option>
+          <option value="progress">Progress</option>
+          <option value="deadline">Deadline</option>
+          <option value="status">Status</option>
+        </select>
+        <button class="btn-secondary" onclick="exportData()">
+          <i class="fa-solid fa-download"></i> Export
+        </button>
+        <button class="btn-primary" onclick="openNewModal()">
+          <i class="fa-solid fa-plus"></i> New project
+        </button>
+      </div>
+    </div>
+
+    <div class="projects-area">
+      <div class="view-header">
+        <span class="view-title" id="view-title">All Projects</span>
+        <span class="view-count" id="view-count">0 results</span>
+      </div>
+      <div class="projects-grid" id="projects-grid"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Detail Panel -->
+<div class="detail-panel" id="detail-panel">
+  <div class="detail-header">
+    <div class="detail-close">
+      <button class="icon-btn" onclick="closeDetail()"><i class="fa-solid fa-arrow-right"></i></button>
+      <span style="font-size:12px;color:var(--text3);">Project details</span>
+    </div>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+      <h2 style="font-family:var(--font-serif);font-size:18px;color:var(--text);line-height:1.3;flex:1;" id="detail-title"></h2>
+      <div style="display:flex;gap:6px;">
+        <button class="icon-btn" onclick="editCurrent()" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>
+        <button class="icon-btn danger" onclick="deleteCurrent()" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
+      </div>
+    </div>
+  </div>
+  <div class="detail-body" id="detail-body"></div>
+</div>
+
+<!-- Modal: New / Edit -->
+<div class="modal-bg hidden" id="modal-bg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">New Project</h2>
+      <button class="icon-btn" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Project Title *</label>
+        <input class="form-input" id="f-title" placeholder="e.g. GLP-1 Agonists and Cognitive Function — Systematic Review" maxlength="120">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Research Type *</label>
+          <select class="form-select" id="f-type">
+            <option value="Systematic Review">Systematic Review</option>
+            <option value="Meta-Analysis">Meta-Analysis</option>
+            <option value="RCT">RCT</option>
+            <option value="Cohort Study">Cohort Study</option>
+            <option value="Case Report">Case Report</option>
+            <option value="Review Article">Review Article</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="f-status">
+            <option value="idea">Idea</option>
+            <option value="active">Active</option>
+            <option value="review">Under Review</option>
+            <option value="submitted">Submitted</option>
+            <option value="published">Published</option>
+            <option value="paused">Paused</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="f-desc" placeholder="Brief overview of aims, PICO, population…" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Target Journal</label>
+          <input class="form-input" id="f-journal" placeholder="e.g. Lancet Neurology">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deadline</label>
+          <input class="form-input" type="date" id="f-deadline">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Co-authors (comma-separated)</label>
+        <input class="form-input" id="f-coauthors" placeholder="e.g. Dr. Smith, Dr. Patel">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Progress <span id="progress-label" style="color:var(--accent2);font-family:var(--font-mono);">0%</span></label>
+        <div class="range-row">
+          <input type="range" min="0" max="100" value="0" id="f-progress" oninput="document.getElementById('progress-label').textContent=this.value+'%'">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tags</label>
+        <div class="tags-input-wrap" id="tags-wrap">
+          <input class="tags-input" id="tags-input" placeholder="Type tag, press Enter…">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes / Key links</label>
+        <textarea class="form-textarea" id="f-notes" placeholder="PROSPERO ID, database search notes, DOI, PMID…" rows="3"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveProject()"><i class="fa-solid fa-floppy-disk"></i> Save project</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = 'pragmata_v2';
+let projects = [];
+let currentFilter = { status: 'all', type: 'all_types', tag: null };
+let currentDetailId = null;
+let editingId = null;
+let modalTags = [];
+
+/* ── Storage ── */
+function load() {
+  try { projects = JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch { projects = []; }
+}
+function save() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(projects));
+}
+
+/* ── Helpers ── */
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function fmt(d) {
+  if (!d) return null;
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+}
+function deadlineClass(d) {
+  if (!d) return '';
+  const diff = (new Date(d) - new Date()) / 86400000;
+  if (diff < 0) return 'overdue';
+  if (diff < 14) return 'soon';
+  return '';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ── Tag color ── */
+const TAG_COLORS = ['#6c8cff','#4ade80','#fbbf24','#f87171','#2dd4bf','#c084fc','#fb923c','#38bdf8'];
+let tagColorMap = {};
+function tagColor(t) {
+  if (!tagColorMap[t]) {
+    const keys = Object.keys(tagColorMap);
+    tagColorMap[t] = TAG_COLORS[keys.length % TAG_COLORS.length];
+  }
+  return tagColorMap[t];
+}
+
+/* ── Counts ── */
+function updateCounts() {
+  const counts = { all: projects.length, idea:0, active:0, review:0, submitted:0, published:0, paused:0 };
+  projects.forEach(p => { if(counts[p.status] !== undefined) counts[p.status]++; });
+  Object.entries(counts).forEach(([k,v]) => {
+    const el = document.getElementById('cnt-'+k);
+    if (el) el.textContent = v;
+  });
+  document.getElementById('stat-total').textContent = counts.all;
+  document.getElementById('stat-active').textContent = counts.active;
+}
+
+function buildTagList() {
+  const allTags = {};
+  projects.forEach(p => (p.tags||[]).forEach(t => { allTags[t] = (allTags[t]||0)+1; }));
+  const wrap = document.getElementById('tag-list');
+  wrap.innerHTML = '';
+  Object.entries(allTags).sort((a,b)=>b[1]-a[1]).forEach(([tag,cnt]) => {
+    const btn = document.createElement('button');
+    btn.className = 'tag-filter-btn' + (currentFilter.tag === tag ? ' active' : '');
+    btn.innerHTML = `<span class="tag-dot" style="background:${tagColor(tag)}"></span>${tag} <span style="margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--text3);">${cnt}</span>`;
+    btn.onclick = () => { currentFilter.tag = currentFilter.tag === tag ? null : tag; buildTagList(); renderProjects(); };
+    wrap.appendChild(btn);
+  });
+}
+
+/* ── Filter + render ── */
+function setFilter(kind, val) {
+  if (kind === 'status') { currentFilter.status = val; currentFilter.tag = null; }
+  if (kind === 'type') { currentFilter.type = val; }
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  const el = document.getElementById('filter-' + (val === 'all' ? 'all' : val === 'all_types' ? 'types-all' :
+    val === 'Systematic Review' ? 'sr' : val === 'Meta-Analysis' ? 'ma' : val === 'RCT' ? 'rct' :
+    val === 'Cohort Study' ? 'cs' : val === 'Case Report' ? 'cr' : val === 'Review Article' ? 'ra' :
+    val === 'Other' ? 'oth' : val));
+  if (el) el.classList.add('active');
+  buildTagList();
+  renderProjects();
+}
+
+function filtered() {
+  let q = document.getElementById('search-input').value.toLowerCase().trim();
+  return projects.filter(p => {
+    if (currentFilter.status !== 'all' && p.status !== currentFilter.status) return false;
+    if (currentFilter.type !== 'all_types' && p.type !== currentFilter.type) return false;
+    if (currentFilter.tag && !(p.tags||[]).includes(currentFilter.tag)) return false;
+    if (q && !p.title.toLowerCase().includes(q) && !((p.desc||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+
+function sortProjects(arr) {
+  const by = document.getElementById('sort-select').value;
+  return [...arr].sort((a,b) => {
+    if (by === 'title') return a.title.localeCompare(b.title);
+    if (by === 'progress') return (b.progress||0)-(a.progress||0);
+    if (by === 'deadline') {
+      if (!a.deadline && !b.deadline) return 0;
+      if (!a.deadline) return 1; if (!b.deadline) return -1;
+      return new Date(a.deadline)-new Date(b.deadline);
+    }
+    if (by === 'status') { const o=['active','review','submitted','idea','published','paused']; return o.indexOf(a.status)-o.indexOf(b.status); }
+    return (b.updatedAt||0)-(a.updatedAt||0);
+  });
+}
+
+const STATUS_LABELS = { idea:'Idea', active:'Active', review:'Under Review', submitted:'Submitted', published:'Published', paused:'Paused' };
+const VIEW_TITLES = { all:'All Projects', idea:'Ideas', active:'Active', review:'Under Review', submitted:'Submitted', published:'Published', paused:'Paused', all_types:'All Projects' };
+
+function renderProjects() {
+  updateCounts(); buildTagList();
+  const list = sortProjects(filtered());
+  const grid = document.getElementById('projects-grid');
+  document.getElementById('view-count').textContent = list.length + ' result' + (list.length!==1?'s':'');
+  const label = currentFilter.status !== 'all' ? VIEW_TITLES[currentFilter.status] :
+    currentFilter.type !== 'all_types' ? currentFilter.type :
+    currentFilter.tag ? '#'+currentFilter.tag : 'All Projects';
+  document.getElementById('view-title').textContent = label;
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <i class="fa-regular fa-folder-open"></i>
+      <h3>No projects here yet</h3>
+      <p>Create a new project to get started.</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = '';
+  list.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'project-card';
+    card.style.animationDelay = (i*30)+'ms';
+    card.dataset.id = p.id;
+
+    const tagBadges = (p.tags||[]).slice(0,3).map(t =>
+      `<span class="tag-badge" style="background:${tagColor(t)}18;color:${tagColor(t)};border-color:${tagColor(t)}30;">${t}</span>`
+    ).join('');
+
+    const deadlineStr = p.deadline ? `<span class="deadline-chip ${deadlineClass(p.deadline)}"><i class="fa-regular fa-calendar"></i> ${fmt(p.deadline)}</span>` : '';
+
+    const progress = p.progress||0;
+    const progressBar = `<div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <span style="font-family:var(--font-mono);font-size:10px;">${progress}%</span>
+    </div>`;
+
+    const checks = p.checklist||[];
+    const done = checks.filter(c=>c.done).length;
+    const checkStr = checks.length ? `<span><i class="fa-regular fa-square-check"></i> ${done}/${checks.length}</span>` : '';
+
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="card-title-wrap">
+          <div class="card-title">${esc(p.title)}</div>
+          <div class="card-type">${esc(p.type)}</div>
+        </div>
+        <div class="card-actions">
+          <button class="icon-btn" onclick="openEdit('${p.id}',event)" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>
+          <button class="icon-btn danger" onclick="deleteProject('${p.id}',event)" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
+        </div>
+      </div>
+      ${p.desc ? `<div class="card-desc">${esc(p.desc)}</div>` : ''}
+      <div class="card-meta">
+        <span class="status-badge status-${p.status}"><span class="dot"></span>${STATUS_LABELS[p.status]}</span>
+        ${tagBadges}
+        ${p.journal ? `<span class="tag-badge"><i class="fa-regular fa-newspaper" style="margin-right:3px;"></i>${esc(p.journal)}</span>` : ''}
+      </div>
+      <div class="card-footer">
+        <div class="card-footer-left">
+          ${progressBar}
+          ${checkStr}
+        </div>
+        ${deadlineStr}
+      </div>
+    `;
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      openDetail(p.id);
+    });
+    grid.appendChild(card);
+  });
+}
+
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ── Detail panel ── */
+function openDetail(id) {
+  const p = projects.find(x=>x.id===id);
+  if (!p) return;
+  currentDetailId = id;
+  document.getElementById('detail-title').textContent = p.title;
+  document.getElementById('detail-panel').classList.add('open');
+  renderDetailBody(p);
+}
+
+function closeDetail() {
+  document.getElementById('detail-panel').classList.remove('open');
+  currentDetailId = null;
+}
+
+function editCurrent() { if (currentDetailId) openEdit(currentDetailId, null); }
+function deleteCurrent() { if (currentDetailId) { deleteProject(currentDetailId, null); closeDetail(); } }
+
+function renderDetailBody(p) {
+  const body = document.getElementById('detail-body');
+  body.innerHTML = '';
+
+  // Status + meta
+  const meta = document.createElement('div');
+  meta.className = 'detail-section';
+  const dlClass = deadlineClass(p.deadline);
+  meta.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+      <span class="status-badge status-${p.status}"><span class="dot"></span>${STATUS_LABELS[p.status]}</span>
+      <span class="tag-badge" style="font-family:var(--font-mono);font-size:11px;">${esc(p.type)}</span>
+      ${p.deadline ? `<span class="deadline-chip ${dlClass}"><i class="fa-regular fa-calendar"></i> ${fmt(p.deadline)}</span>` : ''}
+      ${p.journal ? `<span class="tag-badge"><i class="fa-regular fa-newspaper" style="margin-right:4px;"></i>${esc(p.journal)}</span>` : ''}
+    </div>`;
+  body.appendChild(meta);
+
+  // Progress
+  const prog = p.progress||0;
+  const progSec = document.createElement('div');
+  progSec.className = 'detail-section';
+  progSec.innerHTML = `
+    <div class="detail-section-title">Progress</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="progress-bar" style="flex:1;height:6px;"><div class="progress-fill" style="width:${prog}%"></div></div>
+      <span style="font-family:var(--font-mono);font-size:13px;color:var(--accent2);font-weight:500;">${prog}%</span>
+    </div>
+    <input type="range" min="0" max="100" value="${prog}" style="width:100%;accent-color:var(--accent);margin-top:4px;"
+      oninput="updateProgress('${p.id}',this.value,this.closest('.detail-section').querySelector('.progress-fill'),this.closest('.detail-section').querySelector('[data-pval]'))"
+      data-pid="${p.id}">
+    <span data-pval style="font-size:0"></span>`;
+  // fix: re-wire after insert
+  body.appendChild(progSec);
+  const slider = progSec.querySelector('input[type=range]');
+  const fill = progSec.querySelector('.progress-fill');
+  const pval = progSec.querySelector('[data-pval]');
+  const pnum = progSec.querySelector('span[style*="font-mono"]');
+  slider.oninput = function() {
+    fill.style.width = this.value + '%';
+    pnum.textContent = this.value + '%';
+    updateProgress(p.id, this.value);
+  };
+
+  // Description
+  if (p.desc) {
+    const ds = document.createElement('div');
+    ds.className = 'detail-section';
+    ds.innerHTML = `<div class="detail-section-title">Description</div><p style="font-size:13px;color:var(--text2);line-height:1.6;">${esc(p.desc)}</p>`;
+    body.appendChild(ds);
+  }
+
+  // Co-authors
+  if (p.coauthors && p.coauthors.length) {
+    const cas = document.createElement('div');
+    cas.className = 'detail-section';
+    const pills = p.coauthors.map(c=>`<span class="coauthor-pill"><i class="fa-regular fa-user"></i>${esc(c.trim())}</span>`).join('');
+    cas.innerHTML = `<div class="detail-section-title">Co-authors</div><div class="coauthor-list">${pills}</div>`;
+    body.appendChild(cas);
+  }
+
+  // Tags
+  if (p.tags && p.tags.length) {
+    const ts = document.createElement('div');
+    ts.className = 'detail-section';
+    const tagPills = p.tags.map(t=>`<span class="tag-badge" style="background:${tagColor(t)}18;color:${tagColor(t)};border-color:${tagColor(t)}30;">${esc(t)}</span>`).join('');
+    ts.innerHTML = `<div class="detail-section-title">Tags</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${tagPills}</div>`;
+    body.appendChild(ts);
+  }
+
+  // Checklist
+  const clSec = document.createElement('div');
+  clSec.className = 'detail-section';
+  clSec.id = 'detail-checklist';
+  renderChecklist(p, clSec);
+  body.appendChild(clSec);
+
+  // Links
+  const lkSec = document.createElement('div');
+  lkSec.className = 'detail-section';
+  lkSec.id = 'detail-links';
+  renderLinks(p, lkSec);
+  body.appendChild(lkSec);
+
+  // Notes
+  const noteSec = document.createElement('div');
+  noteSec.className = 'detail-section';
+  noteSec.innerHTML = `<div class="detail-section-title">Notes</div>`;
+  const ta = document.createElement('textarea');
+  ta.className = 'notes-area';
+  ta.placeholder = 'PROSPERO ID, search strings, key findings, DOI…';
+  ta.value = p.notes||'';
+  ta.addEventListener('input', () => {
+    p.notes = ta.value;
+    p.updatedAt = Date.now();
+    save();
+  });
+  noteSec.appendChild(ta);
+  body.appendChild(noteSec);
+
+  // Timestamps
+  const ts2 = document.createElement('div');
+  ts2.style = 'font-size:11px;color:var(--text3);padding-top:4px;';
+  ts2.innerHTML = `Created ${fmt(new Date(p.createdAt).toISOString().slice(0,10))} · Updated ${fmt(new Date(p.updatedAt).toISOString().slice(0,10))}`;
+  body.appendChild(ts2);
+}
+
+function renderChecklist(p, sec) {
+  sec.innerHTML = `<div class="detail-section-title">Checklist</div>`;
+  const list = document.createElement('div');
+  list.className = 'checklist';
+  (p.checklist||[]).forEach((item,i) => {
+    const row = document.createElement('div');
+    row.className = 'check-item' + (item.done?' done':'');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = item.done;
+    const id2 = 'chk-'+i;
+    cb.id = id2;
+    cb.addEventListener('change', () => {
+      item.done = cb.checked;
+      row.classList.toggle('done', item.done);
+      p.updatedAt = Date.now();
+      save(); renderProjects();
+    });
+    const lbl = document.createElement('label');
+    lbl.htmlFor = id2; lbl.textContent = item.text;
+    const del = document.createElement('button');
+    del.className = 'del-check'; del.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+    del.onclick = () => {
+      p.checklist.splice(i,1); p.updatedAt=Date.now(); save();
+      renderDetailBody(p); renderProjects();
+    };
+    row.appendChild(cb); row.appendChild(lbl); row.appendChild(del);
+    list.appendChild(row);
+  });
+  sec.appendChild(list);
+  // Add item
+  const addRow = document.createElement('div');
+  addRow.className = 'add-check-row';
+  const inp = document.createElement('input');
+  inp.className = 'add-check-input';
+  inp.placeholder = 'Add checklist item…';
+  inp.addEventListener('keydown', e => {
+    if (e.key==='Enter' && inp.value.trim()) {
+      if (!p.checklist) p.checklist=[];
+      p.checklist.push({text:inp.value.trim(),done:false});
+      p.updatedAt=Date.now(); save();
+      renderDetailBody(p); renderProjects();
+    }
+  });
+  const addBtn = document.createElement('button');
+  addBtn.className = 'btn-secondary'; addBtn.style.padding='7px 10px'; addBtn.innerHTML='<i class="fa-solid fa-plus"></i>';
+  addBtn.onclick = () => {
+    if (!inp.value.trim()) return;
+    if (!p.checklist) p.checklist=[];
+    p.checklist.push({text:inp.value.trim(),done:false});
+    p.updatedAt=Date.now(); save();
+    renderDetailBody(p); renderProjects();
+  };
+  addRow.appendChild(inp); addRow.appendChild(addBtn);
+  sec.appendChild(addRow);
+}
+
+function renderLinks(p, sec) {
+  sec.innerHTML = `<div class="detail-section-title">Links & References</div>`;
+  const list = document.createElement('div');
+  list.className = 'link-list';
+  (p.links||[]).forEach((lk,i) => {
+    const row = document.createElement('div');
+    row.className = 'link-item';
+    row.innerHTML = `<i class="fa-solid fa-link" style="color:var(--text3);font-size:11px;flex-shrink:0;"></i>
+      <a href="${esc(lk)}" target="_blank">${esc(lk)}</a>
+      <button class="del-link" title="Remove"><i class="fa-solid fa-xmark"></i></button>`;
+    row.querySelector('.del-link').onclick = () => {
+      p.links.splice(i,1); p.updatedAt=Date.now(); save(); renderDetailBody(p);
+    };
+    list.appendChild(row);
+  });
+  sec.appendChild(list);
+  const addRow = document.createElement('div');
+  addRow.className = 'add-link-row';
+  const inp = document.createElement('input');
+  inp.className = 'add-link-input'; inp.placeholder='Paste URL (DOI, PubMed, PROSPERO…)';
+  inp.addEventListener('keydown', e => {
+    if (e.key==='Enter' && inp.value.trim()) addLink(p, inp);
+  });
+  const btn = document.createElement('button');
+  btn.className='btn-secondary'; btn.style.padding='7px 10px'; btn.innerHTML='<i class="fa-solid fa-plus"></i>';
+  btn.onclick=()=>addLink(p,inp);
+  addRow.appendChild(inp); addRow.appendChild(btn);
+  sec.appendChild(addRow);
+}
+
+function addLink(p, inp) {
+  const v = inp.value.trim();
+  if (!v) return;
+  if (!p.links) p.links=[];
+  p.links.push(v); inp.value='';
+  p.updatedAt=Date.now(); save(); renderDetailBody(p);
+}
+
+function updateProgress(id, val) {
+  const p = projects.find(x=>x.id===id);
+  if (!p) return;
+  p.progress = parseInt(val);
+  p.updatedAt = Date.now();
+  save(); renderProjects();
+}
+
+/* ── Modal ── */
+function openNewModal() {
+  editingId = null;
+  modalTags = [];
+  document.getElementById('modal-title').textContent = 'New Project';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-type').value = 'Systematic Review';
+  document.getElementById('f-status').value = 'idea';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-journal').value = '';
+  document.getElementById('f-deadline').value = '';
+  document.getElementById('f-coauthors').value = '';
+  document.getElementById('f-progress').value = 0;
+  document.getElementById('progress-label').textContent = '0%';
+  document.getElementById('f-notes').value = '';
+  renderModalTags();
+  document.getElementById('modal-bg').classList.remove('hidden');
+  document.getElementById('f-title').focus();
+}
+
+function openEdit(id, e) {
+  if (e) e.stopPropagation();
+  const p = projects.find(x=>x.id===id);
+  if (!p) return;
+  editingId = id;
+  modalTags = [...(p.tags||[])];
+  document.getElementById('modal-title').textContent = 'Edit Project';
+  document.getElementById('f-title').value = p.title;
+  document.getElementById('f-type').value = p.type;
+  document.getElementById('f-status').value = p.status;
+  document.getElementById('f-desc').value = p.desc||'';
+  document.getElementById('f-journal').value = p.journal||'';
+  document.getElementById('f-deadline').value = p.deadline||'';
+  document.getElementById('f-coauthors').value = (p.coauthors||[]).join(', ');
+  document.getElementById('f-progress').value = p.progress||0;
+  document.getElementById('progress-label').textContent = (p.progress||0)+'%';
+  document.getElementById('f-notes').value = p.notes||'';
+  renderModalTags();
+  document.getElementById('modal-bg').classList.remove('hidden');
+  document.getElementById('f-title').focus();
+}
+
+function closeModal() { document.getElementById('modal-bg').classList.add('hidden'); }
+
+function saveProject() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { document.getElementById('f-title').focus(); showToast('Please enter a project title.'); return; }
+  const now = Date.now();
+  const coauthors = document.getElementById('f-coauthors').value.split(',').map(s=>s.trim()).filter(Boolean);
+  if (editingId) {
+    const p = projects.find(x=>x.id===editingId);
+    Object.assign(p, {
+      title, type:document.getElementById('f-type').value,
+      status:document.getElementById('f-status').value,
+      desc:document.getElementById('f-desc').value.trim(),
+      journal:document.getElementById('f-journal').value.trim(),
+      deadline:document.getElementById('f-deadline').value,
+      coauthors, progress:parseInt(document.getElementById('f-progress').value),
+      notes:document.getElementById('f-notes').value.trim(),
+      tags:modalTags, updatedAt:now
+    });
+    showToast('Project updated.');
+    if (currentDetailId === editingId) {
+      document.getElementById('detail-title').textContent = title;
+      renderDetailBody(p);
+    }
+  } else {
+    projects.unshift({
+      id:uid(), title, type:document.getElementById('f-type').value,
+      status:document.getElementById('f-status').value,
+      desc:document.getElementById('f-desc').value.trim(),
+      journal:document.getElementById('f-journal').value.trim(),
+      deadline:document.getElementById('f-deadline').value,
+      coauthors, progress:parseInt(document.getElementById('f-progress').value),
+      notes:document.getElementById('f-notes').value.trim(),
+      tags:modalTags, checklist:[], links:[], createdAt:now, updatedAt:now
+    });
+    showToast('Project created.');
+  }
+  save(); closeModal(); renderProjects();
+}
+
+/* ── Tags in modal ── */
+function renderModalTags() {
+  const wrap = document.getElementById('tags-wrap');
+  wrap.querySelectorAll('.tag-chip').forEach(e=>e.remove());
+  const inp = document.getElementById('tags-input');
+  modalTags.forEach(t => {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.innerHTML = `${esc(t)}<button onclick="removeModalTag('${esc(t)}')" title="Remove">&times;</button>`;
+    wrap.insertBefore(chip, inp);
+  });
+}
+function removeModalTag(t) { modalTags = modalTags.filter(x=>x!==t); renderModalTags(); }
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('tags-input').addEventListener('keydown', e => {
+    const v = e.target.value.trim();
+    if ((e.key==='Enter'||e.key===',') && v) {
+      e.preventDefault();
+      if (!modalTags.includes(v)) modalTags.push(v);
+      e.target.value=''; renderModalTags();
+    } else if (e.key==='Backspace' && !v && modalTags.length) {
+      modalTags.pop(); renderModalTags();
+    }
+  });
+});
+
+/* ── Delete ── */
+function deleteProject(id, e) {
+  if (e) e.stopPropagation();
+  if (!confirm('Delete this project? This cannot be undone.')) return;
+  projects = projects.filter(x=>x.id!==id);
+  save(); renderProjects();
+  if (currentDetailId===id) closeDetail();
+  showToast('Project deleted.');
+}
+
+/* ── Export ── */
+function exportData() {
+  const blob = new Blob([JSON.stringify(projects,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pragmata-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  showToast('Data exported.');
+}
+
+/* ── Import via drag ── */
+document.addEventListener('dragover', e=>e.preventDefault());
+document.addEventListener('drop', e=>{
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (f && f.name.endsWith('.json')) {
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const d = JSON.parse(ev.target.result);
+        if (Array.isArray(d)) { projects = d; save(); renderProjects(); showToast('Data imported.'); }
+      } catch { showToast('Invalid JSON file.'); }
+    };
+    r.readAsText(f);
+  }
+});
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', e=>{
+  if ((e.metaKey||e.ctrlKey) && e.key==='k') { e.preventDefault(); document.getElementById('search-input').focus(); }
+  if (e.key==='Escape') { closeModal(); closeDetail(); }
+});
+
+/* Close modal on bg click */
+document.getElementById('modal-bg').addEventListener('click', e=>{
+  if (e.target===document.getElementById('modal-bg')) closeModal();
+});
+
+/* Boot */
+load(); renderProjects(); setFilter('status','all');
+</script>
+</body>
+</html>
